@@ -19,6 +19,13 @@ RUN uv sync --locked
 ENV PATH="/mlops-assignment/.venv/bin:$PATH"
 
 COPY scripts scripts/
+COPY pipeline pipeline/
+COPY README.md .
 
 # Optional but useful if your script lacks executable bit or shebang issues:
 RUN chmod +x scripts/*.sh
+
+# Default entrypoint runs the pipeline CLI; the DockerOperator overrides the
+# command per task (prepare / run-agent / run-eval / summarize).
+ENTRYPOINT ["python", "-m", "pipeline"]
+CMD ["--help"]

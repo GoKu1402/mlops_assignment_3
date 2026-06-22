@@ -1,0 +1,17 @@
+{
+  "agent_config": "mini-swe-agent/src/minisweagent/config/benchmarks/swebench.yaml",
+  "cost_limit": null,
+  "created_at": "2026-06-22T18:39:53.603990+00:00",
+  "dataset_name": "princeton-nlp/SWE-bench_Verified",
+  "extra": {
+    "note": "Assembled from sample/ by scripts/build_sample_run.py"
+  },
+  "git_sha": null,
+  "model": "nebius/moonshotai/Kimi-K2.6",
+  "run_id": "sample-verified-astropy3",
+  "runs_root": "/Users/golan/AI Performance Engineering/MLOps/assignment_3/runs",
+  "split": "test",
+  "subset": "verified",
+  "task_slice": "0:3",
+  "workers": 5
+}

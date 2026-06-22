@@ -1,0 +1,99 @@
+# Production-style local deployment: Airflow + MLflow + Postgres.
+#
+#   docker compose build              # build the project image (agent + eval env)
+#   docker compose up -d              # start postgres, mlflow, airflow
+#   open http://localhost:8080        # Airflow UI  (login: admin / admin)
+#   open http://localhost:5000        # MLflow UI
+#
+# The Airflow tasks in dags/evaluate_agent_docker.py use DockerOperator to run
+# the project image (built from ./Dockerfile) for isolated agent + eval steps.
+# Run artifacts are shared between task containers via the named "runs" volume
+# and are also bind-mounted to ./runs on the host for inspection.
+
+x-airflow-env: &airflow-env
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+  AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+  # Installed into the Airflow image at startup so DockerOperator is available.
+  _PIP_ADDITIONAL_REQUIREMENTS: apache-airflow-providers-docker>=3.14.0
+  # Passed through to the pipeline image by the DockerOperator tasks.
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  MLFLOW_EXPERIMENT_NAME: swe-bench-agent-eval
+  NEBIUS_API_KEY: ${NEBIUS_API_KEY:-}
+  PIPELINE_IMAGE: ${PIPELINE_IMAGE:-mlops-assignment:latest}
+  RUNS_VOLUME: ${RUNS_VOLUME:-mlops_runs}
+  DOCKER_NETWORK: mlops-net
+  # Optional S3 / Object Storage for long-term artifacts.
+  ARTIFACTS_S3_BUCKET: ${ARTIFACTS_S3_BUCKET:-}
+  ARTIFACTS_S3_PREFIX: ${ARTIFACTS_S3_PREFIX:-runs}
+  AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.18.0
+    command: >
+      mlflow server
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --host 0.0.0.0 --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+
+  # Build the agent/eval image so DockerOperator can use it. This service does
+  # not stay running; it only exists to build mlops-assignment:latest.
+  pipeline-image:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${PIPELINE_IMAGE:-mlops-assignment:latest}
+    command: ["--help"]
+    profiles: ["build-only"]
+
+  airflow:
+    image: apache/airflow:2.10.4-python3.12
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *airflow-env
+    user: "0:0"  # needed so the Airflow process can reach the docker socket
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./pipeline:/opt/airflow/pipeline
+      - ./scripts:/opt/airflow/scripts
+      - ./runs:/opt/airflow/runs
+      - /var/run/docker.sock:/var/run/docker.sock
+      - mlops_runs:/mlops-assignment/runs
+    command: >
+      bash -c "airflow db migrate &&
+               airflow users create --username admin --password admin
+                 --firstname a --lastname b --role Admin --email admin@example.com || true &&
+               airflow standalone"
+
+volumes:
+  postgres_data:
+  mlflow_data:
+  mlops_runs:
+
+networks:
+  default:
+    name: mlops-net

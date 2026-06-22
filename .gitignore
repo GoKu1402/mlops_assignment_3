@@ -10,3 +10,11 @@ __pycache__
 
 mini-swe-agent/
 SWE-bench/
+
+# MLflow local backend / artifacts (run evidence is reproducible via the CLI)
+/mlruns/
+/mlflow.db
+
+# Keep runs/ tracked so the demonstration run is committed, but ignore any
+# bulky local-only runs you don't want to commit by prefixing them with "_".
+/runs/_*/
