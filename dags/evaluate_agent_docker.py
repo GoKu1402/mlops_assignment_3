@@ -55,7 +55,13 @@ def _docker_task(task_id: str, command: str) -> DockerOperator:
         image=IMAGE,
         command=command,
         environment=TASK_ENV,
-        mounts=[Mount(source=RUNS_VOLUME, target=RUNS_ROOT, type="volume")],
+        mounts=[
+            # Shared run artifacts across the prepare/agent/eval/summarize steps.
+            Mount(source=RUNS_VOLUME, target=RUNS_ROOT, type="volume"),
+            # The agent and eval steps run Docker themselves (SWE-bench task
+            # containers), so each task needs the host Docker socket.
+            Mount(source="/var/run/docker.sock", target="/var/run/docker.sock", type="bind"),
+        ],
         network_mode=NETWORK,
         auto_remove="success",
         mount_tmp_dir=False,

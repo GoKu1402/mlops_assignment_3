@@ -15,8 +15,6 @@ x-airflow-env: &airflow-env
   AIRFLOW__CORE__LOAD_EXAMPLES: "false"
   AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
   AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
-  # Installed into the Airflow image at startup so DockerOperator is available.
-  _PIP_ADDITIONAL_REQUIREMENTS: apache-airflow-providers-docker>=3.14.0
   # Passed through to the pipeline image by the DockerOperator tasks.
   MLFLOW_TRACKING_URI: http://mlflow:5000
   MLFLOW_EXPERIMENT_NAME: swe-bench-agent-eval
@@ -68,12 +66,19 @@ services:
     profiles: ["build-only"]
 
   airflow:
-    image: apache/airflow:2.10.4-python3.12
+    # Custom image = official Airflow + the Docker provider (baked in, reliable).
+    build:
+      context: .
+      dockerfile: airflow.Dockerfile
+    image: mlops-airflow:latest
     depends_on:
       postgres:
         condition: service_healthy
     environment: *airflow-env
-    user: "0:0"  # needed so the Airflow process can reach the docker socket
+    # Keep the default airflow user (so its pip packages resolve) but add the
+    # host docker group so it can reach /var/run/docker.sock for DockerOperator.
+    group_add:
+      - "${DOCKER_GID:-986}"
     ports:
       - "8080:8080"
     volumes:
