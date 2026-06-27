@@ -1,0 +1,22 @@
+{
+  "completed_instances": 3,
+  "empty_patch_instances": 0,
+  "error_instances": 0,
+  "eval_summary_found": true,
+  "eval_summary_path": "run-eval/nebius__moonshotai__Kimi-K2.6.20260627-115659__nebius__moonshotai__Kimi-K2.6__verified.json",
+  "model": "nebius/moonshotai/Kimi-K2.6",
+  "resolve_rate_submitted": 0.6667,
+  "resolve_rate_total": 0.004,
+  "resolved_ids": [
+    "astropy__astropy-12907",
+    "astropy__astropy-13236"
+  ],
+  "resolved_instances": 2,
+  "run_id": "20260627-115659__nebius__moonshotai__Kimi-K2.6__verified",
+  "submitted_instances": 3,
+  "total_api_calls": 152,
+  "total_cost_usd": 0.0,
+  "total_instances": 500,
+  "trajectories_found": 3,
+  "unresolved_instances": 1
+}

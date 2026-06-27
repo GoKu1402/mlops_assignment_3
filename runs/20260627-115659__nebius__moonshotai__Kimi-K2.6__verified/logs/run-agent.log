@@ -1,0 +1,51 @@
++ MSWEA_COST_TRACKING=ignore_errors
++ mini-extra swebench --subset verified --split test --model nebius/moonshotai/Kimi-K2.6 --workers 2 --slice 0:3 --config /home/golank/mlops_assignment_3/mini-swe-agent/src/minisweagent/config/benchmarks/swebench.yaml -o /home/golank/mlops_assignment_3/runs/20260627-115659__nebius__moonshotai__Kimi-K2.6__verified/run-agent
+👋 This is mini-swe-agent version 2.4.1.
+Check the v2 migration guide at https://klieret.short.gy/mini-v2-migration
+Loading global config from '/home/golank/.config/mini-swe-agent/.env'
+minisweagent: INFO: Results will be saved to                                    
+/home/golank/mlops_assignment_3/runs/20260627-115659__nebius__moonshotai__Kimi-K
+2.6__verified/run-agent                                                         
+Logging to '/home/golank/mlops_assignment_3/runs/20260627-115659__nebius__moonshotai__Kimi-K2.6__verified/run-agent/minisweagent.log'
+minisweagent: INFO: Loading dataset princeton-nlp/SWE-Bench_Verified, split     
+test...                                                                         
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+minisweagent: INFO: Instance slice: 500 -> 3 instances                          
+minisweagent: INFO: Running on 3 instances...                                   
+minisweagent: INFO: Building agent config from specs:                           
+['/home/golank/mlops_assignment_3/mini-swe-agent/src/minisweagent/config/benchma
+rks/swebench.yaml']                                                             
+minisweagent.environment: DEBUG: Starting container with command: docker run -d 
+--name minisweagent-3a5c8ee0 -w /testbed --rm                                   
+docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-12907:latest sleep 2h  
+minisweagent.environment: DEBUG: Starting container with command: docker run -d 
+--name minisweagent-5cada51e -w /testbed --rm                                   
+docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13033:latest sleep 2h  
+minisweagent.environment: INFO: Started container minisweagent-3a5c8ee0 with ID 
+5d962391974134a65ae177e19f14803bfba3ba7b85fd9e838791b4ac05ad6ba0                
+minisweagent.environment: INFO: Started container minisweagent-5cada51e with ID 
+f6d9faa27e25f19cd92002940d180c8a411ec3d7fceeb55bea774f2aac4b2b8c                
+minisweagent: INFO: Saved trajectory to                                         
+'/home/golank/mlops_assignment_3/runs/20260627-115659__nebius__moonshotai__Kimi-
+K2.6__verified/run-agent/astropy__astropy-12907/astropy__astropy-12907.traj.json
+'                                                                               
+minisweagent.environment: DEBUG: Starting container with command: docker run -d 
+--name minisweagent-488b3062 -w /testbed --rm                                   
+docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13236:latest sleep 2h  
+minisweagent.environment: INFO: Started container minisweagent-488b3062 with ID 
+a1dd296846a5733828e694a651dc2b283f89e1a456de5a6f6a167098ebf12233                
+minisweagent: INFO: Saved trajectory to                                         
+'/home/golank/mlops_assignment_3/runs/20260627-115659__nebius__moonshotai__Kimi-
+K2.6__verified/run-agent/astropy__astropy-13033/astropy__astropy-13033.traj.json
+'                                                                               
+minisweagent: INFO: Saved trajectory to                                         
+'/home/golank/mlops_assignment_3/runs/20260627-115659__nebius__moonshotai__Kimi-
+K2.6__verified/run-agent/astropy__astropy-13236/astropy__astropy-13236.traj.json
+'                                                                               
+  Overall Progress ($0.00) ━━━━━━━━━━━━━━━━━━━━━━━ 3/3 100% 0:07:25 eta: 0:00:00
+┏━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Exit Status ┃ Count ┃ Most recent instances                                  ┃
+┡━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Submitted   │     3 │ astropy__astropy-13236, astropy__astropy-13033,        │
+│             │       │ astr...                                                │
+└─────────────┴───────┴────────────────────────────────────────────────────────┘
