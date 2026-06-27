@@ -1,10 +1,14 @@
-# Screenshots
+# Screenshots — evidence from the live Nebius VM run
 
-Capture these from the VM deployment as evidence (referenced in `REPORT.md`):
+Captured from the `evaluate_agent` run
+(`run_id = 20260627-115659__nebius__moonshotai__Kimi-K2.6__verified`, resolved 2/3):
 
-- `airflow_dag.png` — the `evaluate_agent` (or `evaluate_agent_docker`) DAG graph
-  with all four tasks green after a completed run.
-- `mlflow_runs.png` — the MLflow UI showing logged runs and metrics
-  (`resolve_rate_submitted`, `total_cost_usd`, …) so runs can be compared.
-- `object_storage_artifacts.png` — Object Storage UI / CLI output showing the
-  uploaded `runs/<run-id>/` artifacts (only if `ARTIFACTS_S3_BUCKET` is used).
+- `airflow_dag-graphview.png` — Airflow Graph view, all four tasks green.
+- `airflow_dag-gridview.png` — Airflow Grid / task-instances, all `Success`.
+- `mlflow_run-overview.png` — MLflow run overview (run id, tags, source).
+- `mlflow_run-metrics.png` — logged metrics (resolved_instances, resolve_rate_submitted, …).
+- `mlflow_run-artifacts1.png` / `mlflow_run-artifacts2.png` — logged artifacts
+  (`config.json`, `metrics.json`, `manifest.json`).
+
+`object_storage_artifacts.png` — only if the optional S3 / Object Storage upload
+(`ARTIFACTS_S3_BUCKET`) is exercised.

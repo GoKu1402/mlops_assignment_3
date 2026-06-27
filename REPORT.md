@@ -88,8 +88,32 @@ MLFLOW_TRACKING_URI="sqlite:///$(pwd)/mlflow.db" \
 mlflow ui --backend-store-uri "sqlite:///$(pwd)/mlflow.db"   # http://localhost:5000
 ```
 
-> Screenshots from the VM go in `screenshots/` — `airflow_dag.png`,
-> `mlflow_runs.png`, `object_storage_artifacts.png`.
+Evidence in [screenshots/](screenshots/): `airflow_dag-graphview.png` /
+`airflow_dag-gridview.png` (the four tasks green) and `mlflow_run-overview.png` /
+`mlflow_run-metrics.png` / `mlflow_run-artifacts1.png` / `mlflow_run-artifacts2.png`.
+
+## Results — live run on Nebius VM
+
+Executed end-to-end on a Nebius VM (Ubuntu 24.04, 16 vCPU / 196 GB) via the
+`evaluate_agent` Airflow DAG, params `subset=verified, split=test, workers=2,
+task_slice=0:3`:
+
+| Field | Value |
+|---|---|
+| run_id | `20260627-115659__nebius__moonshotai__Kimi-K2.6__verified` |
+| model | `nebius/moonshotai/Kimi-K2.6` |
+| submitted / completed | 3 / 3 |
+| **resolved** | **2** (`astropy__astropy-12907`, `astropy__astropy-13236`) |
+| resolve_rate_submitted | **0.6667** |
+| total_api_calls | 152 |
+| MLflow run id | `a74f1e893f2a4ba8b91807863eb49b00` |
+| git_sha | `1dc8a82` |
+
+The committed run folder
+[runs/20260627-115659__nebius__moonshotai__Kimi-K2.6__verified/](runs/20260627-115659__nebius__moonshotai__Kimi-K2.6__verified/)
+contains the full config / predictions / trajectories / eval logs+reports /
+metrics / manifest for this run. (The earlier
+`runs/sample-verified-astropy3/` remains as a structure reference.)
 
 ## How to run
 
@@ -144,12 +168,13 @@ locally and the upload step is a documented no-op.
 
 ## Status / caveats
 
-- Pipeline package, both DAGs, scripts, Compose, Dockerfile, and the
-  demonstration run + MLflow logging are implemented and verified locally.
-- The live agent + SWE-bench evaluation require `NEBIUS_API_KEY` and Docker on
-  the VM (per Prerequisites); they were not executed in this authoring
-  environment. The committed `runs/sample-verified-astropy3/` demonstrates the
-  exact artifact structure and metrics parsing using the provided `sample/` data.
+- **Verified live on a Nebius VM**: the `evaluate_agent` Airflow DAG ran the real
+  mini-swe-agent + SWE-bench evaluation end-to-end (all four tasks green),
+  produced the structured run folder above, and logged the run to MLflow
+  (see the Results section and `screenshots/`).
+- `evaluate_agent_docker` (DockerOperator) + `docker-compose.yaml` are the
+  production-style path; the standalone `evaluate_agent` DAG is what was used for
+  the committed live run.
 - Compose note: the Airflow container mounts `/var/run/docker.sock` to launch
   DockerOperator containers; on some hosts the docker socket gid must be granted
   to the Airflow user.
