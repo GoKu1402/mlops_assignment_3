@@ -115,6 +115,23 @@ contains the full config / predictions / trajectories / eval logs+reports /
 metrics / manifest for this run. (The earlier
 `runs/sample-verified-astropy3/` remains as a structure reference.)
 
+### Compose / DockerOperator run
+
+The same workflow was also run via `evaluate_agent_docker` on the
+`docker-compose.yaml` stack (Airflow + MLflow + Postgres). All five tasks
+(`make_run_id` + four `DockerOperator` steps) succeeded, each in its own
+container, logging to the containerized MLflow server:
+
+| Field | Value |
+|---|---|
+| run_id | `20260627T132951__verified` (`task_slice=0:2`) |
+| submitted / resolved | 2 / **1** (`resolve_rate_submitted 0.5`) |
+| MLflow | logged to the compose `mlflow` service (`http://mlflow:5000`) |
+| `git_sha` tag | `unknown` — the project image ships code without the `.git` dir |
+
+Evidence: `screenshots/airflow_docker_dag.png`,
+`screenshots/airflow_docker_run-details.png`, `screenshots/mlflow_docker_run.png`.
+
 ## How to run
 
 ### Standalone (easy mode)
@@ -172,9 +189,10 @@ locally and the upload step is a documented no-op.
   mini-swe-agent + SWE-bench evaluation end-to-end (all four tasks green),
   produced the structured run folder above, and logged the run to MLflow
   (see the Results section and `screenshots/`).
-- `evaluate_agent_docker` (DockerOperator) + `docker-compose.yaml` are the
-  production-style path; the standalone `evaluate_agent` DAG is what was used for
-  the committed live run.
+- **Compose path also verified live**: `evaluate_agent_docker` ran end-to-end on
+  the `docker-compose.yaml` stack (Airflow + MLflow + Postgres), all five tasks
+  green, each step isolated in its own container via `DockerOperator` and the
+  mounted Docker socket (see the Compose run above).
 - Compose note: the Airflow container mounts `/var/run/docker.sock` to launch
   DockerOperator containers; on some hosts the docker socket gid must be granted
   to the Airflow user.

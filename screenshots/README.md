@@ -10,5 +10,11 @@ Captured from the `evaluate_agent` run
 - `mlflow_run-artifacts1.png` / `mlflow_run-artifacts2.png` — logged artifacts
   (`config.json`, `metrics.json`, `manifest.json`).
 
+Compose / DockerOperator path (`evaluate_agent_docker`, run `20260627T132951__verified`):
+
+- `airflow_docker_dag.png` — Graph view, the four DockerOperator steps + make_run_id green.
+- `airflow_docker_run-details.png` — run details / config on the Compose Airflow (v2.10.4).
+- `mlflow_docker_run.png` — the run logged to the containerized MLflow server.
+
 `object_storage_artifacts.png` — only if the optional S3 / Object Storage upload
 (`ARTIFACTS_S3_BUCKET`) is exercised.
