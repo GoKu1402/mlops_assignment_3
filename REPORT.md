@@ -153,7 +153,7 @@ uv run python -m pipeline all --split test --subset verified --workers 2 --task-
 
 ```bash
 cp .env.example .env          # add NEBIUS_API_KEY
-docker compose build          # build mlops-assignment:latest (agent + eval env)
+docker compose build          # build coding-agent-evaluation-pipeline:latest
 docker compose up -d          # postgres + mlflow(:5000) + airflow(:8080)
 # Trigger the "evaluate_agent_docker" DAG.
 ```

@@ -20,7 +20,7 @@ from airflow.models.param import Param
 from airflow.providers.docker.operators.docker import DockerOperator
 from docker.types import Mount
 
-IMAGE = os.environ.get("PIPELINE_IMAGE", "mlops-assignment:latest")
+IMAGE = os.environ.get("PIPELINE_IMAGE", "coding-agent-evaluation-pipeline:latest")
 RUNS_VOLUME = os.environ.get("RUNS_VOLUME", "mlops_runs")
 NETWORK = os.environ.get("DOCKER_NETWORK", "mlops-net")
 RUNS_ROOT = "/mlops-assignment/runs"

@@ -19,7 +19,7 @@ x-airflow-env: &airflow-env
   MLFLOW_TRACKING_URI: http://mlflow:5000
   MLFLOW_EXPERIMENT_NAME: swe-bench-agent-eval
   NEBIUS_API_KEY: ${NEBIUS_API_KEY:-}
-  PIPELINE_IMAGE: ${PIPELINE_IMAGE:-mlops-assignment:latest}
+  PIPELINE_IMAGE: ${PIPELINE_IMAGE:-coding-agent-evaluation-pipeline:latest}
   RUNS_VOLUME: ${RUNS_VOLUME:-mlops_runs}
   DOCKER_NETWORK: mlops-net
   # Optional S3 / Object Storage for long-term artifacts.
@@ -56,12 +56,12 @@ services:
       - mlflow_data:/mlflow
 
   # Build the agent/eval image so DockerOperator can use it. This service does
-  # not stay running; it only exists to build mlops-assignment:latest.
+  # not stay running; it only exists to build the pipeline image.
   pipeline-image:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ${PIPELINE_IMAGE:-mlops-assignment:latest}
+    image: ${PIPELINE_IMAGE:-coding-agent-evaluation-pipeline:latest}
     command: ["--help"]
     profiles: ["build-only"]
 
